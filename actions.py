@@ -27,30 +27,7 @@ class GameActions:
         return abs(row1 - row2) + abs(col1 - col2)
 
     def path_distance(self, start, end):
-        queue = []
-        visited = []
-
-        queue.append((start, 0))
-        while len(queue) > 0:
-            data = queue.pop(0)
-            pos = data[0]
-            dis = data[1]
-
-            if pos == end:
-                return dis
-            if pos in visited:
-                continue
-            visited.append(pos)
-
-            row = pos[0]
-            col = pos[1]
-            next_pos = [(row - 1, col), (row + 1, col), (row, col - 1), (row, col + 1)]
-
-            for new_pos in next_pos:
-                if self.is_valid(new_pos):
-                    if new_pos not in visited:
-                        queue.append((new_pos, dis + 1))
-        return 9999
+        return self.game.path_length(start, end)
 
     def get_moves(self, pos):
         moves = []
@@ -140,11 +117,11 @@ class GameActions:
         if self.game.difficulty == "1":
             smart_chance = 70
         elif self.game.difficulty == "2":
-            smart_chance = 80
+            smart_chance = 85
         elif self.game.difficulty == "3":
-            smart_chance = 95
+            smart_chance = 100
         else:
-            smart_chance = 60
+            smart_chance = 70
 
         # player is pet, computer is owner
         if self.game.player_role == "pet":

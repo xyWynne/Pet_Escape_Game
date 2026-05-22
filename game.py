@@ -2,7 +2,7 @@ import random
 
 
 class Game:
-    def __init__(self, n: int, difficulty: str, player_role: str):
+    def __init__(self, n: int, difficulty: str, player_role: str, test_mode=False):
         self.n = n
         self.difficulty = difficulty
         self.player_role = player_role.lower()
@@ -24,12 +24,18 @@ class Game:
 
         self.current_round = 1
         self.player_moves = []
+        self.pet_position = (0, 0)
+        self.owner_position = (self.n - 1, self.n - 1)
+        self.obstacles = []
 
-        # Randomly set pet and owner positions
-        self.start_positions()
+        # In tests, positions and obstacles are set manually.
+        # This makes the tests stable and avoids random maps.
+        if not test_mode:
+            # Randomly set pet and owner positions
+            self.start_positions()
 
-        # Generate obstacles
-        self.make_obstacles()
+            # Generate obstacles
+            self.make_obstacles()
 
         # Obtain the real path length
         path = self.path_length()
@@ -121,7 +127,11 @@ class Game:
         if self.obstacle_num > max_obstacles:
             self.obstacle_num = max_obstacles
 
+        attempts = 0
+        max_attempts = 100
+
         while True:
+            attempts += 1
             self.obstacles = []
             while len(self.obstacles) < self.obstacle_num:
                 row = random.randint(0, self.n - 1)
@@ -136,45 +146,26 @@ class Game:
             if self.has_path():
                 break
 
+            # If the program tries too many random maps, reduce obstacles.
+            # This avoids getting stuck forever when the map is too blocked.
+            if attempts >= max_attempts:
+                attempts = 0
+                if self.obstacle_num > 0:
+                    self.obstacle_num -= 1
+                else:
+                    break
+
     def has_path(self):
-        start = self.pet_position
-        end = self.owner_position
+        if self.path_length() == self.n * self.n:
+            return False
+        else:
+            return True
 
-        queue = []
-        visited = []
-        queue.append(start)
-
-        while len(queue) > 0:
-            pos = queue.pop(0)
-
-            if pos == end:
-                return True
-            if pos in visited:
-                continue
-            visited.append(pos)
-
-            row = pos[0]
-            col = pos[1]
-            next_pos = [(row - 1, col), (row + 1, col), (row, col - 1), (row, col + 1)]
-
-            for new_pos in next_pos:
-                new_row = new_pos[0]
-                new_col = new_pos[1]
-
-                if new_row < 0 or new_row >= self.n:
-                    continue
-                if new_col < 0 or new_col >= self.n:
-                    continue
-                if new_pos in self.obstacles:
-                    continue
-                if new_pos in visited:
-                    continue
-                queue.append(new_pos)
-        return False
-
-    def path_length(self):
-        start = self.pet_position
-        end = self.owner_position
+    def path_length(self, start=None, end=None):
+        if start is None:
+            start = self.pet_position
+        if end is None:
+            end = self.owner_position
 
         queue = []
         visited = []

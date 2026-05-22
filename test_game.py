@@ -1,12 +1,12 @@
 from game import Game
 from actions import GameActions
-from main import save_result
+from score import save_result, calculate_score, read_scores
 import tempfile
 import os
 
 
 def make_game(player_role="pet"):
-    game = Game(5, "1", player_role)
+    game = Game(5, "1", player_role, test_mode=True)
     game.pet_position = (0, 0)
     game.owner_position = (4, 4)
     game.obstacles = [(2, 2)]
@@ -178,9 +178,34 @@ def test_save_result():
         with open(filename, "r") as file:
             content = file.read()
 
-    assert "Role: Pet, Difficulty: Medium, Result: Win" in content, "Failed: saved result is incorrect"
+    assert "| No | Player Name" in content, "Failed: table header should be saved"
+    assert "| 1  | Player" in content, "Failed: player name should be saved"
+    assert "| Pet" in content, "Failed: role should be saved"
+    assert "| Medium" in content, "Failed: difficulty should be saved"
+    assert "| Win" in content, "Failed: result should be saved"
 
     print("test_save_result passed!")
+
+def test_score_calculation():
+    score = calculate_score("pet", "2", "Win", 10, 10, 5)
+
+    assert score == 195, "Failed: score should include win, difficulty, rounds, and map size"
+
+    print("test_score_calculation passed!")
+
+def test_scoreboard_order():
+    with tempfile.TemporaryDirectory() as temp_dir:
+        filename = os.path.join(temp_dir, "game_results.txt")
+        save_result("pet", "1", "Win", filename, 10, 10, 5, "Alice", 120)
+        save_result("owner", "3", "Win", filename, 4, 10, 5, "Bob", 300)
+        save_result("pet", "2", "Lose", filename, 8, 10, 5, "Cathy", 200)
+        scores = read_scores(filename)
+
+    assert scores[0] == ("Bob", 300), "Failed: highest score should be first"
+    assert scores[1] == ("Cathy", 200), "Failed: second highest score should be second"
+    assert scores[2] == ("Alice", 120), "Failed: third highest score should be third"
+
+    print("test_scoreboard_order passed!")
 
 
 # run the tests when this file is executed directly
@@ -199,6 +224,8 @@ if __name__ == "__main__":
     test_obstacle_path()
     test_computer_move()
     test_save_result()
+    test_score_calculation()
+    test_scoreboard_order()
 
     print()
     print("All tests passed!")

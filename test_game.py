@@ -1,6 +1,7 @@
 from game import Game
 from actions import GameActions
 from score import save_result, calculate_score, read_scores
+from main import make_demo_game
 import tempfile
 import os
 
@@ -16,6 +17,55 @@ def make_game(player_role="pet"):
 
     return game
 
+
+
+def test_difficulty():
+    easy_game = Game(5, "1", "pet", test_mode=True)
+    medium_game = Game(5, "2", "pet", test_mode=True)
+    hard_game = Game(5, "3", "pet", test_mode=True)
+
+    assert easy_game.obstacle_num == 5, "Failed: easy should use n obstacles"
+    assert medium_game.obstacle_num == 7, "Failed: medium should use n + 2 obstacles"
+    assert hard_game.obstacle_num == 10, "Failed: hard should use n * 2 obstacles"
+
+    assert easy_game.smart_chance == 70, "Failed: easy smart chance should be 70"
+    assert medium_game.smart_chance == 85, "Failed: medium smart chance should be 85"
+    assert hard_game.smart_chance == 100, "Failed: hard smart chance should be 100"
+
+    print("test_difficulty_settings passed!")
+
+
+
+def test_round():
+    pet_game = Game(5, "3", "pet", test_mode=True)
+    owner_game = Game(5, "3", "owner", test_mode=True)
+
+    assert pet_game.total_rounds == pet_game.path_length() + 7, "Failed: hard pet mode should give path + 7 rounds"
+    assert owner_game.total_rounds == owner_game.path_length() + 3, "Failed: hard owner mode should give path + 3 rounds"
+
+    print("test_round_settings passed!")
+
+
+def test_demo():
+    game = make_demo_game()
+
+    assert game.n == 5, "Failed: demo map size should be 5"
+    assert game.difficulty == "2", "Failed: demo difficulty should be medium"
+    assert game.player_role == "pet", "Failed: demo player role should be pet"
+    assert game.has_path() == True, "Failed: demo map should be playable"
+
+    print("test_demo_game passed!")
+
+
+def test_create_map():
+    game = make_game()
+    grid = game.create_map()
+
+    assert grid[0][0] == game.pet, "Failed: map should show the pet"
+    assert grid[4][4] == game.owner, "Failed: map should show the owner"
+    assert grid[2][2] == game.obstacle, "Failed: map should show the obstacle"
+
+    print("test_create_map passed!")
 
 def test_distance():
     game = make_game()
@@ -193,7 +243,7 @@ def test_score_calculation():
 
     print("test_score_calculation passed!")
 
-def test_scoreboard_order():
+def test_scoreboard():
     with tempfile.TemporaryDirectory() as temp_dir:
         filename = os.path.join(temp_dir, "game_results.txt")
         save_result("pet", "1", "Win", filename, 10, 10, 5, "Alice", 120)
@@ -210,6 +260,10 @@ def test_scoreboard_order():
 
 # run the tests when this file is executed directly
 if __name__ == "__main__":
+    test_difficulty()
+    test_round()
+    test_demo()
+    test_create_map()
     test_distance()
     test_valid_position()
     test_moves()
@@ -225,7 +279,7 @@ if __name__ == "__main__":
     test_computer_move()
     test_save_result()
     test_score_calculation()
-    test_scoreboard_order()
+    test_scoreboard()
 
     print()
     print("All tests passed!")

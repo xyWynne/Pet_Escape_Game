@@ -12,24 +12,17 @@ class Game:
         self.owner = "🧑"
         self.obstacle = "🪨 "
 
-        if self.difficulty == "1":
-            self.obstacle_num = self.n
-        elif self.difficulty == "2":
-            self.obstacle_num = self.n + 2
-        elif self.difficulty == "3":
-            self.obstacle_num = self.n * 2
-        else:
-            print("Invalid difficulty. Easy mode selected.")
-            self.obstacle_num = self.n
-
         self.current_round = 1
         self.player_moves = []
         self.pet_position = (0, 0)
         self.owner_position = (self.n - 1, self.n - 1)
-        self.obstacles = []
 
-        # In tests, positions and obstacles are set manually.
-        # This makes the tests stable and avoids random maps.
+        self.obstacles = []
+        self.obstacle_num = 0
+        self.smart_chance = 70
+        self.total_rounds = 0
+        self.set_difficulty_settings()
+
         if not test_mode:
             # Randomly set pet and owner positions
             self.start_positions()
@@ -37,10 +30,28 @@ class Game:
             # Generate obstacles
             self.make_obstacles()
 
-        # Obtain the real path length
+        # Obtain the real path length and update the round limit.
         path = self.path_length()
+        self.set_total_rounds(path)
 
-        # If player is pet, more rounds means harder
+    def set_difficulty_settings(self):
+        if self.difficulty == "1":
+            self.obstacle_num = self.n
+            self.smart_chance = 70
+        elif self.difficulty == "2":
+            self.obstacle_num = self.n + 2
+            self.smart_chance = 85
+        elif self.difficulty == "3":
+            self.obstacle_num = self.n * 2
+            self.smart_chance = 100
+        else:
+            print("Invalid difficulty. Easy mode selected.")
+            self.difficulty = "1"
+            self.obstacle_num = self.n
+            self.smart_chance = 70
+
+    def set_total_rounds(self, path):
+        # If player is pet, more rounds means harder because the pet must survive longer.
         if self.player_role == "pet":
             if self.difficulty == "1":
                 self.total_rounds = path + 3
@@ -51,7 +62,7 @@ class Game:
             else:
                 self.total_rounds = path + 3
 
-        # If player is owner, fewer rounds means harder
+        # If player is owner, fewer rounds means harder because the owner has less time to catch the pet.
         else:
             if self.difficulty == "1":
                 self.total_rounds = path + 7
@@ -225,10 +236,13 @@ class Game:
 
         return grid
 
-    def display_map(self):
+    def display_map(self, final=False):
         grid = self.create_map()
         print()
-        print(f"Round: {self.current_round} / {self.total_rounds}")
+        if final:
+            print("Final Map")
+        else:
+            print(f"Round: {self.current_round} / {self.total_rounds}")
         print()
 
         for row in range(self.n):

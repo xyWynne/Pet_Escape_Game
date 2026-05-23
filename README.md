@@ -1,170 +1,140 @@
 # Pet Escape Game
 
-## Project Description
-
-Pet Escape Game is a Python terminal-based grid game. The player can choose to play as either the pet or the owner.
-
-- If the player chooses **Pet**, the goal is to avoid the owner until the round limit ends.
-- If the player chooses **Owner**, the goal is to catch the pet before the round limit ends.
-
-The game includes a random playable map, obstacles, three difficulty levels, smart computer movement, score saving, a top 3 scoreboard, and assert-based testing.
-
----
+A simple grid game where the player can either escape as the pet or catch the pet as the owner. The project includes both a Python terminal version and a browser-based HTML version.
 
 ## Libraries Used
 
-This project only uses Python built-in libraries.
+Only Python built-in libraries are used:
 
-- `random`: used for random positions, obstacles, and computer movement.
-- `os`: used in the test file for temporary file paths.
-- `tempfile`: used in the test file to test result saving safely.
+- `random`
+- `tempfile`
+- `os`
 
----
+The web version uses only HTML, CSS, and JavaScript. No external libraries are required.
 
-## Files Included
+## Project Files
 
-- `main.py`: runs the main game loop and handles user input.
-- `game.py`: creates the map, obstacles, positions, path checking, and round limits.
-- `actions.py`: handles player movement, computer movement, and catching logic.
-- `score.py`: calculates scores, saves results, and displays the top 3 scoreboard.
-- `test_game.py`: contains assert-based tests.
-- `game_results.txt`: created automatically after a game finishes.
+| File | Purpose |
+|---|---|
+| `main.py` | Runs the Python terminal game and demo mode |
+| `game.py` | Creates the map, obstacles, difficulty, and path checking |
+| `actions.py` | Handles player movement, computer movement, and catching logic |
+| `score.py` | Calculates scores and saves results |
+| `test_game.py` | Contains assert-based tests |
+| `game_results.txt` | Stores the best result for each player name |
+| `web_game.html` | Provides the browser-based version of the game |
 
----
+## Main Features
 
-## Game Rules
+- Random playable map generation
+- Obstacles with path checking
+- Three difficulty levels
+- Smart computer movement
+- Demo mode with a fixed map
+- Score calculation and result saving
+- Top 3 scoreboard
+- Assert-based testing
+- Browser-based web version
 
-The game is played on an `n x n` grid.
+## Difficulty
 
-```text
-🐱  Pet
-🧑  Owner
-🪨  Obstacle
-⬜  Empty space
-```
+| Difficulty | Obstacles | Smart Move Chance | Base Score |
+|---|---:|---:|---:|
+| Easy | n | 70% | 50 |
+| Medium | n + 2 | 85% | 70 |
+| Hard | n * 2 | 100% | 100 |
 
-The player can move one step each round:
+The round limit is calculated from the shortest path, role, and difficulty.
 
-```text
-up / down / left / right
-```
+## Rules
 
-The player cannot move outside the map, move into an obstacle, or choose `stay`.
+- The player cannot move outside the map.
+- The player cannot stay in the same position.
+- Moving back and forth for three continuous rounds causes an immediate loss.
+- In the Python version, moving into an obstacle is an invalid move.
+- In the web version, hitting an obstacle makes the player stay in place, but the round still increases.
 
-The owner catches the pet when both characters are on the same position.
-
-The player also loses immediately if they move back and forth for three continuous rounds, such as:
+Example of repeated movement loss:
 
 ```text
 left -> right -> left
 up -> down -> up
 ```
 
----
+## How to Play
 
-## Difficulty Levels
+The player chooses:
 
-The game has three difficulty levels:
+1. map size
+2. difficulty
+3. role: Pet or Owner
 
-```text
-1. Easy
-2. Medium
-3. Hard
-```
+Goals:
 
-Difficulty affects the number of obstacles, the number of rounds, the computer movement, and the winning base score.
+- **Pet**: avoid the owner until the final round.
+- **Owner**: catch the pet before the final round.
 
----
-
-## Main Features
-
-### 1. Random playable map
-
-The map is randomly generated with obstacles. The program checks that there is still a valid path between the pet and the owner, so the game will not start with an impossible map.
-
-### 2. Smart computer movement
-
-The computer is not fully random. It uses path distance to make a simple decision:
-
-- the owner usually moves closer to the pet
-- the pet usually moves further away from the owner
-
-### 3. Score and top 3 scoreboard
-
-After each game, the program calculates a score and saves the result into `game_results.txt`.
-
-Winning base scores:
+Move with:
 
 ```text
-Easy: 50 points
-Medium: 70 points
-Hard: 100 points
+up / down / left / right
 ```
 
-The result file is saved in a table format, and the game displays only the top 3 scores after each game.
-
-### 4. Testing
-
-The project includes assert-based tests for movement, valid positions, catching, path checking, score calculation, result saving, and scoreboard ordering.
-
----
-
-## How to Run the Game
-
-Put all files in the same folder:
+Symbols:
 
 ```text
-main.py
-game.py
-actions.py
-score.py
-test_game.py
+🐱 Pet
+🧑 Owner
+🪨 Obstacle
+⬜ Empty space
 ```
 
-Open Terminal or Command Prompt and go to the project folder:
+## How to Run
 
-```bash
-cd path/to/your/project/folder
-```
+Put all files in the same folder.
 
-Run the game:
+Run the Python terminal version:
 
 ```bash
 python3 main.py
 ```
 
-On Windows, use:
+On Windows:
 
 ```bash
 python main.py
 ```
 
-Then follow the instructions in the terminal.
+Run the web version:
 
----
+```text
+Open web_game.html in a web browser.
+```
 
-## How to Run the Tests
-
-Run:
+Run tests:
 
 ```bash
 python3 test_game.py
 ```
 
-On Windows, use:
+On Windows:
 
 ```bash
 python test_game.py
 ```
 
-If all tests pass, the terminal will show:
+If successful, the tests print:
 
 ```text
 All tests passed!
 ```
 
----
+## Result Saving
 
-## Limitations and Future Improvements
+In the Python version, results are saved in `game_results.txt`.
 
-The game currently runs in the terminal, so the interface is simple. In the future, it could be improved with a graphical interface and more advanced computer strategies.
+In the web version, results are saved in the browser's local storage.
+
+If the same player name is used again, only the better score is kept.
+
+The game displays the top 3 scores after each game.

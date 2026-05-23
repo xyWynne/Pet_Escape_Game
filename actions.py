@@ -113,15 +113,7 @@ class GameActions:
 
     def move_random(self):
         chance = random.randint(1, 100)
-
-        if self.game.difficulty == "1":
-            smart_chance = 70
-        elif self.game.difficulty == "2":
-            smart_chance = 85
-        elif self.game.difficulty == "3":
-            smart_chance = 100
-        else:
-            smart_chance = 70
+        smart_chance = self.game.smart_chance
 
         # player is pet, computer is owner
         if self.game.player_role == "pet":
